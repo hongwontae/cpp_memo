@@ -38,8 +38,3 @@
         => b의 가상 함수 포인터는 Base의 vtable를 가리킵니다.
         => d의 가상 함수 포인터는 Derived의 vtbale를 가리킵니다.
 
-
-6. 동적 바인딩이 이루어지는 과정
-    6-1. Derived d; Base* ptr = &d; ptr->print();
-    6-2. 컴파일 시점
-        => 
