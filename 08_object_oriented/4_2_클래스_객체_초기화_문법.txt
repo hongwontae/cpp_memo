@@ -1,0 +1,195 @@
+1. 복사 초기화
+    1-1. 변수나 객체를 선언할 때 = 기호를 사용하여 초기값을 전달하는 초기화 방식입니다.
+    1-2. 복사 초기화라는 이름 때문에 반드시 복사 생성자가 호출된다고 생각할 수 있지만, 그렇지는 않습니다.
+    1-3. 복사 초기화는 0 초기화 단계가 없습니다.
+    1-4. 복사 초기화는 객체를 초기화하는 방식 / 복사 생성자는 기존 객체를 이용해 새로운 객체를 생성하는 생성자 종류입니다.
+
+    1-3. 복사 초기화 예시
+        => int a = 10; double b = 3.14; Student stu = 20; Student stu3 = Student(30);
+        => = 기호는 대입 연산자가 아니라 초기화 구분의 일부입니다.
+        => int b; b = 10; -> 이 떄 = 기호가 대입 연산자입니다.
+        => 메모리 공간이 먼저 확보된 상태에서 값을 넣는 것을 대입 연산입니다.
+
+    1-4. 기본 자료형의 복사 초기화
+        => 기본 자료형에서는 전달받은 값으로 변수를 초기화합니다.
+        => int a = 10; int b = a; / double c = 3.14; int d = c;
+        => 필요한 경우 암시적 형변환을 수행합니다.
+    
+    1-5. 클래스 타입의 복사 초기화
+        => 전달받은 값의 종류에 따라 동작이 달라집니다.
+    
+    1-6. 다른 자료형의 값을 전달하는 경우
+        class Student {
+        public:
+            int age;
+            int score = 100;
+
+            Student(int a) : age(a) {}
+
+            Student(const Student& other)
+                : age(other.age), score(other.score) {}
+        };
+
+        int main() {
+            Student stu = 20;
+        }
+
+        => stu는 Student 타입인데 전달한 값은 int 타입
+        => 컴파일러는 int를 Student로 암시적으로 변환할 수 있는 생성자를 찾습니다.
+        => 이러한 변환에 사용할 수 있는 생성자를 변환 생성자라고 합니다.
+        
+        => C++ 17 이전
+        => Student stu = 20; -> 20은 Sutdent 타입이 아님 -> 암시적 형변환하기 위해 변환 생성자 찾기
+            -> 변환 생성자로 임시 Student 객체 생성 (이 단계에서 0 초기화 단계x)
+        => 임시 객체가 생성된 이후 복사 생성자를 통해 stu 객체를 생성합니다.
+            -> stu를 위한 메모리 확보 -> 0 초기화 단계 없음 -> 멤버 변수 초기화 단계 -> 임시 객체 값 사용 
+            -> 생성자 본문 실행 -> stu 객체 생성 완료 -> 임시 객체 소멸
+        
+        => C++ 17 이후
+        => 0 초기화 단계는 없고, 복사 생성자나 이동 생성자의 호출도 없습니다.
+        => Student stu = 20; -> 복사 초기화 요청 -> 암시적 변환에 사용할 생성자 선택 -> Student(int a)
+            -> stu 객체를 위한 메모리 확보 -> 멤버 변수 초기화 단계 수행 -> 생성자 본문 실행
+            -> stu 객체 생성 완료
+        => 즉, 변환 생성자가 직접적으로 stu 객체를 만들어버립니다.
+    
+    1-7. 같은 클래스 타입의 기존 객체를 전달하는 경우
+        class Student {
+        public:
+            int age;
+            int score;
+
+            Student(int a, int s) : age(a), score(s) {}
+
+            Student(const Student& other)
+                : age(other.age), score(other.score) {}
+        };
+
+        int main() {
+            Student a(20, 100);
+            Student b = a;
+        }
+
+        => Student 타입의 기존 객체 a를 전달했습니다.
+        => 해당 상황에서는 복사 생성자가 호출됩니다.
+        => 복사 생성자를 직접 선언하지 않았다면 컴파일러가 제공하는 암시적 복사 생성자가 멤버별 복사를 수행합니다.
+
+    1-8. 같은 클래스 타입의 임시 객체를 만드는 표현식을 전달하는 경우
+        class Student {
+        public:
+            int age;
+
+            Student(int a) : age(a) {}
+        };
+
+        int main() {
+            Student stu = Student(20);
+        }
+        
+        => C++ 17 이전에는 임시 객체 생성 -> 임시 객체로 stu 초기화 -> 임시 객체 소멸
+        => C++ 17 이후 Student(20)이 바로 stu 객체로 생성됩니다.
+
+
+2. 리스트 초기화(List Initialization)
+    2-1. C++ 11부터 도입된 중괄호를 사용하여 변수나 객체를 초기화하는 방식입니다.
+    2-2. 리스트 초기화는 크게 두 가지로 구분됩니다.
+        => 직접 리스트 초기화(Direct-list Initialization)
+            -> 	Student stu{20};
+        => 복사 리스트 초기화(Copy-list Initialization)
+            -> Student stu = {20};
+    
+    2-3. 기본 자료형의 리스트 초기화
+        => int a{10}; // 직접 리스트 초기화
+        => int b = {10}; // 복사 리스트 초기화
+        => int e{};
+        => 리스트 초기화는 0 초기화를 수행합니다.
+    
+    2-4. 축소 변환 방지
+        => int a = 3.14;    // 정상: 3
+        => int b(3.14);     // 정상: 3
+        => int c{3.14}; // 컴파일 오류
+        => int d = {3.14};  // 컴파일 오류
+        => 의도하지 않은 데이터 손실을 방지할 수 있습니다.
+    
+    2-5. 클래스 타입의 리스트 초기화
+        => 클래스 타입에서는 집합체인지, 어떤 생성자가 존재하는지 등에 따라 초기화 방식이 달라집니다.
+    
+    2-6. 일반 생성자가 존재하는 경우
+        class Student {
+        public:
+            int age;
+            int score;
+            int level = 1;
+
+            Student(int a, int s) : age(a), score(s) {}
+        };
+
+        int main() {
+            Student a{20, 100};
+            Student b = {20, 100};
+        }
+        
+        => 이 떄는 0 초기화 단계가 포함되지 않습니다.
+        => 적합한 생성자 선택 -> 멤버 변수 초기화 단계 -> 생성자 본문 실행 -> 객체 생성
+    
+    2-7. 빈 중괄호를 사용하는 경우
+        class Student {
+        public:
+            int age;
+            int score = 100;
+
+            Student() = default;
+        };
+
+        int main() {
+            Student stu{};
+        }
+        
+        => 사용자 제공 생성자가 아니라면 (Student() = default;은 사용자 제공 생성자가 아님)
+        => 0 초기화 -> 멤버 변수 초기화 단계 -> 생성자 본문 실행 -> 객체 생성
+
+        => 반면 사용자 제공 생성자가 존재한다면 
+        => 0 초기화 생략 -> 멤버 변수 초기화 단계 -> 생성자 본문 실행 -> 객체 생성
+    
+    2-8. 직접 리스트 초기화와 복사 리스트 초기화의 차이
+        class Student {
+        public:
+            int age;
+
+            explicit Student(int a) : age(a) {}
+        };
+
+        int main() {
+            Student a{20};      // 정상
+            Student b = {20};   // 컴파일 오류
+        }
+
+        => 복사 리스트 초기화에서 explicit 키워드가 사용된 생성자는 컴파일 오류가 발생합니다.
+    
+    2-9. std::initializer_list 생성자
+        => 리스트 초기화에서 중요한 특징 중 하나는 std::initializer_list 생성자가 우선적으로 고려됩니다.
+        #include <iostream>
+        #include <initializer_list>
+
+        class Student {
+        public:
+            Student(int a, int b) {
+                std::cout << "일반 생성자";
+            }
+
+            Student(std::initializer_list<int> values) {
+                std::cout << "리스트 생성자";
+            }
+        };
+
+        int main() {
+            Student a(10, 20);
+            Student b{10, 20};
+            Student c = {10, 20};
+        }
+
+        => 코드	                         호출되는 생성자
+            Student a(10, 20);	        일반 생성자
+            Student b{10, 20};	        initializer_list 생성자
+            Student c = {10, 20};	    initializer_list 생성자
+        => 소괄호를 사용하는 직접 초기화와 중괄호를 사용하는 직접 리스트 초기화는 서로 다른 생성자를 호출할 수 있습니다.
+
